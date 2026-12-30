@@ -100,5 +100,29 @@ describe("unfetch", () => {
 
 			return p;
 		});
+
+		it("includes headers named like Object.prototype properties", () => {
+			xhr.getAllResponseHeaders = jest
+				.fn()
+				.mockReturnValue("Constructor: a\r\nConstructor: b\r\nX-Foo: bar");
+			const headers = {
+				constructor: "a, b",
+				"x-foo": "bar",
+			};
+			xhr.getResponseHeader = jest.fn(
+				(header) => headers[header.toLowerCase()] ?? null
+			);
+			let p = fetch("/foo").then((r) => {
+				expect(r.headers.keys()).toEqual(["constructor", "x-foo"]);
+				expect(r.headers.entries()).toEqual([
+					["constructor", "a, b"],
+					["x-foo", "bar"],
+				]);
+			});
+
+			xhr.onload();
+
+			return p;
+		});
 	});
 });
