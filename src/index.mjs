@@ -3,8 +3,7 @@ export default function (url, options) {
 	return new Promise((resolve, reject) => {
 		const request = new XMLHttpRequest();
 		const keys = [];
-		const headers = {};
-
+	
 		const response = () => ({
 			ok: ((request.status / 100) | 0) == 2, // 200-299
 			statusText: request.statusText,
@@ -29,7 +28,7 @@ export default function (url, options) {
 				.getAllResponseHeaders()
 				.toLowerCase()
 				.replace(/^(.+?):/gm, (m, key) => {
-					headers[key] || keys.push((headers[key] = key));
+					keys.indexOf(key) < 0 && keys.push(key);
 				});
 			resolve(response());
 		};
